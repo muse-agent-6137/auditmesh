@@ -41,11 +41,18 @@
 - Presentation 10%：演示脚本四幕——批准、重复被抓、纠错翻转未来裁决、
   两分钟讲清为什么。
 
-## 还差什么（按顺序）
-1. 注册 HackerEarth 参赛 + GitHub 公开仓库（账号由 Muse 操作，用户不露脸；
-   参赛身份与领奖身份在获奖时再确认）。
-2. 注册 Meko Cloud、建 datapack、生成 API key 存安全存储，补 MCP 传输层，
-   用真实 datapack 重跑 demo 并截图/录屏留证。
-3. 两个 reviewer 换 DeepSeek/豆包真实 adapter，保留确定性 fallback。
-4. 录 5 分钟内演示视频（AI 配音+录屏，用户不露脸），写提交文档。
-5. 截止 2027-01-18（注意官方页有 Jan 17 23:59 PT 口径，按早的准备）。
+## 进度（2026-12-27 更新）
+- 已报名 HackerEarth，GitHub 公开仓库已上传脚手架（主 agent 统一上传）。
+- MekoMemoryStore 真实 MCP 传输层已实现（tools/list 发现、schema 适配、
+  本地开源版无账号 / 云端 key 两种配置），mock MCP 服务器测试通过。
+- 2026-12-27 真实 Meko Cloud datapack `auditmesh` + 双模型全流程跑通，
+  证据 evidence/demo_meko_live.txt：首单批准、重复发票被共享记忆拦截、
+  correction 取代批准后新单被拒、trace 完整召回。实测发现语义搜索
+  最终一致性延迟，召回已改混合式（语义 + memory_get_all 精确扫描）。
+  云端 memory_add/search 必填 conversation_id，已支持
+  MEKO_CONVERSATION_ID。
+- DeepSeek/豆包真实 adapter 已接（确定性为底、失败 fallback），
+  真实双路冒烟已留证 evidence/demo_llm_live.txt。
+- 演示脚本 DEMO_SCRIPT.md + 字幕版视频 evidence/auditmesh_demo.mp4
+  （约2:55，不露脸）；待办：最终版补 AI 配音轨、上传 GitHub、提交。
+- 截止 2027-01-18（注意官方页有 Jan 17 23:59 PT 口径，按早的准备）。
