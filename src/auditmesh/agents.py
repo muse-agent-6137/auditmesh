@@ -2,10 +2,9 @@
 
 Coordinator drafts and decides. LogicReviewer checks internal consistency
 (arithmetic, duplicates, rule conflicts). InfoReviewer checks evidence
-coverage and freshness. In production the two reviewers are backed by
-different LLMs (DeepSeek for logic, Doubao for information); here they are
-deterministic so the loop is testable offline, behind the same interface an
-LLM adapter implements: review(case, recalled) -> Review.
+coverage and freshness. The two reviewers are deterministic here so the loop is testable
+offline; auditmesh.llm wraps them with live DeepSeek (logic) and Doubao
+(info) adapters behind the same interface: review(case, recalled) -> Review.
 """
 from __future__ import annotations
 
@@ -74,14 +73,26 @@ class InfoReviewer:
 class Coordinator:
     name = "coordinator"
 
-    def __init__(self, store: MemoryStore):
+    def __init__(self, store: MemoryStore, logic=None, info=None):
         self.store = store
-        self.logic = LogicReviewer()
-        self.info = InfoReviewer()
+        self.logic = logic or LogicReviewer()
+        self.info = info or InfoReviewer()
 
     def run_case(self, case: Case) -> dict:
         """Full audit loop; every step lands in shared memory as a trace."""
-        recalled = self.store.search(f"{case.vendor} {case.invoice_no} {case.claim}", limit=10)
+        # Two recalls merged: case history, plus corrections/rules for this
+        # vendor, which semantic ranking can otherwise crowd out with
+        # near-duplicate case records. Corrections first so reviewers see
+        # the governing fact before the history it supersedes.
+        history = self.store.search(f"{case.vendor} {case.invoice_no} {case.claim}", limit=10)
+        corrections = [r for r in self.store.search(
+            f"{case.vendor} suspended correction reject rule", limit=10)
+            if r.kind == "correction"]
+        seen, recalled = set(), []
+        for r in corrections + history:
+            if r.id not in seen:
+                seen.add(r.id)
+                recalled.append(r)
         self.store.add(MemoryRecord(
             kind="evidence", agent=self.name, case_id=case.case_id,
             title=f"Case opened: {case.claim}",
